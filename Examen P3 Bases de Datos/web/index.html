@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concesionario de Autos - Sistema de Ventas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-car"></i> Concesionario de Autos</h1>
+            <p>Sistema de Gestión de Ventas</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#inicio" class="active" onclick="showSection('inicio')"><i class="fas fa-home"></i> Inicio</a></li>
+                <li><a href="#ventas" onclick="showSection('ventas')"><i class="fas fa-shopping-cart"></i> Ventas</a></li>
+                <li><a href="#nueva-venta" onclick="showSection('nueva-venta')"><i class="fas fa-plus"></i> Nueva Venta</a></li>
+                <li><a href="#estadisticas" onclick="showSection('estadisticas')"><i class="fas fa-chart-bar"></i> Estadísticas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sección de Inicio -->
+        <section id="inicio" class="content-section">
+            <div class="form-container">
+                <h2><i class="fas fa-tachometer-alt"></i> Panel de Control</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="total-ventas">0</h3>
+                        <p>Total Ventas</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="ingresos-totales">$0</h3>
+                        <p>Ingresos Totales</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="ventas-completadas">0</h3>
+                        <p>Ventas Completadas</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="autos-disponibles">0</h3>
+                        <p>Autos Disponibles</p>
+                    </div>
+                </div>
+
+                <div class="welcome-section">
+                    <div class="welcome-message">
+                        <i class="fas fa-car-side"></i>
+                        <h3>Bienvenido al Sistema de Gestión del Concesionario</h3>
+                        <p>Gestiona tus ventas, clientes y vehículos desde una plataforma intuitiva y moderna</p>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <h4>Acciones Rápidas</h4>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="showSection('nueva-venta')">
+                                <i class="fas fa-plus-circle"></i> Nueva Venta
+                            </button>
+                            <button class="btn btn-success" onclick="showSection('ventas')">
+                                <i class="fas fa-list"></i> Ver Ventas
+                            </button>
+                            <button class="btn btn-warning" onclick="showSection('estadisticas')">
+                                <i class="fas fa-chart-line"></i> Estadísticas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Ventas -->
+        <section id="ventas" class="content-section" style="display: none;">
+            <div class="table-container">
+                <h2><i class="fas fa-list"></i> Lista de Ventas</h2>
+                
+                <div class="search-container">
+                    <input type="text" id="search-ventas" placeholder="Buscar ventas..." onkeyup="searchVentas()">
+                    <select id="filter-estado" onchange="filterVentas()">
+                        <option value="">Todos los estados</option>
+                        <option value="Completada">Completada</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="loadVentas()">
+                        <i class="fas fa-sync"></i> Actualizar
+                    </button>
+                </div>
+
+                <div id="ventas-loading" style="text-align: center; padding: 2rem;">
+                    <div class="loading"></div>
+                    <p>Cargando ventas...</p>
+                </div>
+
+                <table id="ventas-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Auto</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Forma Pago</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventas-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección de Nueva Venta -->
+        <section id="nueva-venta" class="content-section" style="display: none;">
+            <div class="form-container">
+                <h2><i class="fas fa-plus-circle"></i> Nueva Venta</h2>
+                
+                <div id="form-messages"></div>
+
+                <form id="venta-form" onsubmit="handleVentaSubmit(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_cliente">Cliente *</label>
+                            <select id="id_cliente" name="id_cliente" required>
+                                <option value="">Seleccione un cliente</option>
+                            </select>
+                            <div class="error-message" id="id_cliente-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_auto">Auto *</label>
+                            <select id="id_auto" name="id_auto" required onchange="updatePrecioAuto()">
+                                <option value="">Seleccione un auto</option>
+                            </select>
+                            <div class="error-message" id="id_auto-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_forma_pago">Forma de Pago *</label>
+                            <select id="id_forma_pago" name="id_forma_pago" required>
+                                <option value="">Seleccione forma de pago</option>
+                            </select>
+                            <div class="error-message" id="id_forma_pago-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fecha_venta">Fecha de Venta *</label>
+                            <input type="date" id="fecha_venta" name="fecha_venta" required>
+                            <div class="error-message" id="fecha_venta-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="precio_final">Precio Final *</label>
+                            <input type="number" id="precio_final" name="precio_final" step="0.01" min="0" required>
+                            <div class="error-message" id="precio_final-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="monto_cuota_inicial">Cuota Inicial</label>
+                            <input type="number" id="monto_cuota_inicial" name="monto_cuota_inicial" step="0.01" min="0" value="0">
+                            <div class="error-message" id="monto_cuota_inicial-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cantidad_cuotas">Cantidad de Cuotas</label>
+                            <input type="number" id="cantidad_cuotas" name="cantidad_cuotas" min="1" value="1">
+                            <div class="error-message" id="cantidad_cuotas-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="interes">Interés (%)</label>
+                            <input type="number" id="interes" name="interes" step="0.01" min="0" max="100" value="0">
+                            <div class="error-message" id="interes-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vendedor">Vendedor</label>
+                            <input type="text" id="vendedor" name="vendedor" placeholder="Nombre del vendedor">
+                            <div class="error-message" id="vendedor-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select id="estado" name="estado">
+                                <option value="Completada">Completada</option>
+                                <option value="Pendiente">Pendiente</option>
+                            </select>
+                            <div class="error-message" id="estado-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notas">Notas</label>
+                        <textarea id="notas" name="notas" rows="3" placeholder="Notas adicionales de la venta"></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar Venta
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-undo"></i> Limpiar Formulario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Sección de Estadísticas -->
+        <section id="estadisticas" class="content-section" style="display: none;">
+            <div class="form-container">
+                <h2><i class="fas fa-chart-line"></i> Estadísticas de Ventas</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha_desde">Fecha Desde</label>
+                        <input type="date" id="fecha_desde" onchange="updateEstadisticas()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_hasta">Fecha Hasta</label>
+                        <input type="date" id="fecha_hasta" onchange="updateEstadisticas()">
+                    </div>
+                </div>
+
+                <div id="estadisticas-content">
+                    <div class="loading"></div>
+                    <p>Cargando estadísticas...</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para Editar Venta -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2><i class="fas fa-edit"></i> Editar Venta</h2>
+            
+            <form id="edit-venta-form" onsubmit="handleEditVentaSubmit(event)">
+                <input type="hidden" id="edit-id_venta" name="id_venta">
+                
+                <div class="form-group">
+                    <label for="edit-precio_final">Precio Final *</label>
+                    <input type="number" id="edit-precio_final" name="precio_final" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-estado">Estado *</label>
+                    <select id="edit-estado" name="estado" required>
+                        <option value="Completada">Completada</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-vendedor">Vendedor</label>
+                    <input type="text" id="edit-vendedor" name="vendedor">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-notas">Notas</label>
+                    <textarea id="edit-notas" name="notas" rows="3"></textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Actualizar Venta
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Concesionario de Autos. Sistema de Gestión de Ventas.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
